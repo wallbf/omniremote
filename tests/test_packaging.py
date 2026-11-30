@@ -40,8 +40,8 @@ def test_repository_and_addon_manifests():
     build = load_yaml(ROOT / "addon" / "build.yaml")
     assert set(build["build_from"]) == {"aarch64", "amd64"}
     assert build["build_from"] == {
-        "aarch64": "python:3.12-slim-bookworm",
-        "amd64": "python:3.12-slim-bookworm",
+        "aarch64": "ghcr.io/home-assistant/aarch64-base-debian:bookworm",
+        "amd64": "ghcr.io/home-assistant/amd64-base-debian:bookworm",
     }
 
 
@@ -68,7 +68,8 @@ def test_docker_and_run_assets():
     assert "COPY . /app" in addon_docker
     assert "/app/wheels/omniremote-*.whl" in addon_docker
     assert "bumble==0.0.236" in addon_docker
-    assert "apt-get install -y --no-install-recommends bluez dbus libusb-1.0-0" in addon_docker
+    assert "apt-get install -y --no-install-recommends python3 python3-pip bluez dbus libusb-1.0-0" in addon_docker
+    assert "ENTRYPOINT []" in addon_docker
     assert "rm -rf /var/lib/apt/lists/*" in addon_docker
     assert "apk " not in addon_docker
     assert "build-base" not in addon_docker
