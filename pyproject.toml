@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omniremote"
+version = "0.1.0"
+description = "Vendor-neutral local remote-control engine for TVs, projectors and streaming boxes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "OmniRemote contributors" }]
+keywords = ["home-assistant", "bluetooth", "ble", "hid", "remote-control"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+  "aiohttp>=3.9,<4",
+  "PyYAML>=6,<7",
+]
+
+[project.optional-dependencies]
+ble = ["bumble==0.0.236"]
+test = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "bumble==0.0.236",
+]
+
+[project.scripts]
+omniremote = "omniremote.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["omniremote*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error::DeprecationWarning:omniremote.*"]
+pythonpath = ["."]

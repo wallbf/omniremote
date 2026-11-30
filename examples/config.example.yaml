@@ -1,0 +1,21 @@
+api:
+  unix_socket: /share/omniremote/control.sock
+  http_listen: "127.0.0.1:8787"
+
+ble:
+  enabled: true
+  adapter: hci0
+  device_name: OmniRemote
+  legacy_chip_compat: true
+  state_dir: /data/ble
+  pair_window: 0
+
+devices:
+  - id: living_room_tv
+    name: Living Room TV
+    driver: xiaomi_tv
+    ble:
+      peer_address: "AA:BB:CC:DD:EE:FF"
+    lan:
+      host: "10.0.0.50"
+      port: 6095

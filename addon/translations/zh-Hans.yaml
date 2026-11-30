@@ -1,0 +1,22 @@
+configuration:
+  device_name:
+    name: 蓝牙设备名称
+    description: 向电视广播的名称（最多 18 个 UTF-8 字节）。
+  adapter:
+    name: HCI 适配器
+    description: 用于 BLE HID 的 Linux 控制器，通常为 hci0。
+  http_listen:
+    name: HTTP 监听地址
+    description: TCP JSON API 地址。默认仅监听回环 127.0.0.1:8787，仅在确需跨机访问时才修改。
+  unix_socket:
+    name: Unix Socket
+    description: 与 Home Assistant Core 共享的本地控制套接字。
+  legacy_chip_compat:
+    name: 旧芯片兼容
+    description: 拦截扩展广播/扫描 HCI 指令，并在控制器卡死时复位。
+  pair_window:
+    name: 启动配对窗口
+    description: 允许新设备配对的秒数，0 表示保持关闭。
+  devices:
+    name: 设备
+    description: 每台电视、投影仪或流媒体盒子一条配置。

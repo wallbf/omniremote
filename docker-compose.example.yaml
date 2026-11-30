@@ -1,0 +1,15 @@
+services:
+  omniremote:
+    build: .
+    image: omniremote:0.1.0
+    container_name: omniremote
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+      - ./share:/share
+    command:
+      - serve
+      - --config
+      - /data/config.yaml

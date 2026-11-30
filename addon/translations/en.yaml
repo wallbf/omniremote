@@ -1,0 +1,22 @@
+configuration:
+  device_name:
+    name: Bluetooth device name
+    description: Name advertised to the TV (maximum 18 UTF-8 bytes).
+  adapter:
+    name: HCI adapter
+    description: Linux controller used for BLE HID, usually hci0.
+  http_listen:
+    name: HTTP listen address
+    description: TCP JSON API address. Defaults to loopback 127.0.0.1:8787; change only for explicit cross-host access.
+  unix_socket:
+    name: Unix socket
+    description: Local control socket shared with Home Assistant Core.
+  legacy_chip_compat:
+    name: Legacy chip compatibility
+    description: Block extended advertising/scanning HCI opcodes and reset stuck controllers.
+  pair_window:
+    name: Startup pairing window
+    description: Seconds during which a new peer may pair. Zero keeps pairing closed.
+  devices:
+    name: Devices
+    description: One entry per TV, projector or streaming box.

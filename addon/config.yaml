@@ -1,0 +1,44 @@
+name: OmniRemote
+version: "0.1.0"
+slug: omniremote
+description: Vendor-neutral local BLE HID and LAN remote-control engine
+url: https://github.com/wallbf/omniremote/tree/main/addon
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+init: false
+host_network: true
+host_dbus: true
+apparmor: false
+privileged:
+  - NET_ADMIN
+  - SYS_RAWIO
+devices:
+  - /dev/bus/usb
+map:
+  - share:rw
+watchdog: "http://127.0.0.1:8787/v1/health"
+options:
+  device_name: OmniRemote
+  adapter: hci0
+  http_listen: "127.0.0.1:8787"
+  unix_socket: /share/omniremote/control.sock
+  legacy_chip_compat: true
+  pair_window: 0
+  devices: []
+schema:
+  device_name: str(1,18)
+  adapter: match(^hci[0-9]+$)
+  http_listen: str
+  unix_socket: str
+  legacy_chip_compat: bool
+  pair_window: int(0,3600)
+  devices:
+    - id: match(^[a-z0-9][a-z0-9_-]{0,63}$)
+      name: str(1,64)
+      driver: list(xiaomi_tv)
+      ble_peer: str?
+      lan_host: str?
+      lan_port: port?
