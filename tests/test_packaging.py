@@ -23,7 +23,7 @@ def test_repository_and_addon_manifests():
     addon = load_yaml(ROOT / "addon" / "config.yaml")
     assert addon["slug"] == "omniremote"
     assert addon["boot"] == "auto"
-    assert addon["watchdog"] == "http://127.0.0.1:8787/v1/health"
+    assert addon["watchdog"] == "http://[HOST]:8787/v1/health"
     assert addon["host_network"] is True
     assert addon["map"] == ["share:rw"]
     assert "ports" not in addon

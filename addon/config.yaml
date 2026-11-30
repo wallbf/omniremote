@@ -19,7 +19,7 @@ devices:
   - /dev/bus/usb
 map:
   - share:rw
-watchdog: "http://127.0.0.1:8787/v1/health"
+watchdog: "http://[HOST]:8787/v1/health"
 options:
   device_name: OmniRemote
   adapter: hci0
