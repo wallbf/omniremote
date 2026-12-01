@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 import contextlib
+import ctypes
 import logging
+import os
 import re
 import socket
 import struct
@@ -41,6 +43,23 @@ def adapter_index(name: str) -> int:
     if match is None:
         raise ValueError("Expected an adapter name such as hci0")
     return int(match.group(1))
+
+
+def bind_hci_channel(sock: socket.socket, dev_id: int, channel: int) -> None:
+    """Bind an HCI socket to (dev_id, channel), supporting Python 3.11/3.12 via libc."""
+    try:
+        sock.bind((dev_id, channel))
+        return
+    except (OSError, ValueError) as error:
+        if "wrong format" not in str(error).lower():
+            raise
+    addr = struct.pack("=HHH", AF_BLUETOOTH, dev_id, channel)
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.bind.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]
+    libc.bind.restype = ctypes.c_int
+    if libc.bind(sock.fileno(), addr, len(addr)) != 0:
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err))
 
 
 def force_device_down(index: int = 0) -> None:
@@ -104,7 +123,7 @@ class Management:
         self.index = index
         self.sock = socket.socket(AF_BLUETOOTH, socket.SOCK_RAW, BTPROTO_HCI)
         try:
-            self.sock.bind((HCI_DEV_NONE, HCI_CHANNEL_CONTROL))
+            bind_hci_channel(self.sock, HCI_DEV_NONE, HCI_CHANNEL_CONTROL)
         except BaseException:
             self.sock.close()
             raise
@@ -247,7 +266,7 @@ class UserChannel(ParserSource):
             BTPROTO_HCI,
         )
         try:
-            self.socket.bind((index, HCI_CHANNEL_USER))
+            bind_hci_channel(self.socket, index, HCI_CHANNEL_USER)
             self.loop.add_reader(self.socket.fileno(), self.receive)
         except BaseException:
             self.socket.close()

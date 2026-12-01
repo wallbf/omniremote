@@ -808,3 +808,25 @@ async def test_status_never_contains_key_material(temp_dir):
     text = json.dumps(status).lower()
     for word in ("ltk", "irk", "link_key"):
         assert word not in text
+
+
+def test_bind_hci_channel_falls_back_to_libc_on_python311_wrong_format():
+    sock = Mock()
+    sock.bind.side_effect = OSError("bind(): wrong format")
+    sock.fileno.return_value = 17
+    fake_libc = Mock()
+    fake_libc.bind.return_value = 0
+    with patch.object(hci_linux.ctypes, "CDLL", return_value=fake_libc):
+        hci_linux.bind_hci_channel(sock, hci_linux.HCI_DEV_NONE, hci_linux.HCI_CHANNEL_CONTROL)
+    expected = struct.pack(
+        "=HHH", hci_linux.AF_BLUETOOTH, hci_linux.HCI_DEV_NONE, hci_linux.HCI_CHANNEL_CONTROL
+    )
+    fake_libc.bind.assert_called_once_with(17, expected, 6)
+
+    fake_libc.bind.return_value = -1
+    with patch.object(hci_linux.ctypes, "CDLL", return_value=fake_libc), patch.object(
+        hci_linux.ctypes, "get_errno", return_value=1
+    ):
+        with pytest.raises(OSError) as err:
+            hci_linux.bind_hci_channel(sock, 0, hci_linux.HCI_CHANNEL_USER)
+    assert err.value.errno == 1
